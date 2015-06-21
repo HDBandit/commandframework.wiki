@@ -8,6 +8,8 @@ Commandframework has implemented by default some useful commands and some comman
 
 # Let's to see code
 
+## Commands
+
 First of all, we are going to see some of the core commands provided by commandframework.
 
 ### Command sequence
@@ -38,6 +40,8 @@ As you can see, the command sequence is composed by three instances of HelloWorl
 
 ### Parallel command
 
+This command configuration is very similar than CommandSequence.
+
 ```java
 ParallelCommand parallelCommand = ParallelCommandBuilder.newBuilder()
                                             .addCommand(new HelloWorldCommand())
@@ -47,18 +51,66 @@ ParallelCommand parallelCommand = ParallelCommandBuilder.newBuilder()
 parallelCommand.execute(HashCommandParamsBuilder.newBuilder().addParam("planet", "Earth").build());
 ```
 
-Now, the commands are invoked in parallel.
+Now, the commands are invoked in parallel. The method execute waits until all command are finished.
 
 ### Recoverable command
+
+RecoverableCommand introduces to you another key concept called ErrorHandler.
+
+* **ErrorHandler** : An error handler manages a command exception trying to provide a satisfactory next command invocation.
+
+After this brief explanation, the first step we wanna do is to implement our ErrorHandler.
+
+```java
+public class HelloWorldCommandErrorHandler implements ErrorHandler<ExecutionCommandException> {
+
+        public void resolve(ExecutionCommandException commandException, Command command, CommandParams commandParams) throws ExecutionCommandException {
+            System.out.println("Before say hello tries to smile");
+        }
+    }
+```
+
+Again the configuration is very similar to the other commands. Take a look.
 
 ```java
 RecoverableCommand recoverableCommand = RecoverableCommandBuilder.newBuilder()
                                                 .setCommand(new HelloWorldCommand())
                                                 .setRetries(3)
                                                 .setErrorHandler(ErrorHandlingMappingBuilder.newBuilder()
-                                                                .addErrorHandler(null)
+                                                                .addErrorHandler(new HelloWorldCommandErrorHandler())
                                                                 .build()
                                                 ).build();
 ```
 
+As you can see RecoverableCommand class acts as decorator of your command (in this case HelloWorldCommand), adding the recovery capability. You can configure the maximum number of retries and all required exceptions to handle.
+
 ### Putting all together
+
+Now is time to see another complex examples using all presented concepts above.
+
+```java
+RecoverableCommandBuilder.newBuilder()
+                .setCommand(CommandSequenceBuilder.newBuilder()
+                        .addCommand(new HelloWorldCommand())
+                        .addCommand(new HelloWorldCommand())
+                        .addCommand(ParallelCommandBuilder.newBuilder()
+                                .addCommand(new HelloWorldCommand())
+                                .addCommand(new HelloWorldCommand())
+                                .addCommand(RecoverableCommandBuilder.newBuilder()
+                                                .setRetries(3)
+                                                .setCommand(new HelloWorldCommand())
+                                                .setErrorHandler(ErrorHandlingMappingBuilder.newBuilder()
+                                                                .addErrorHandler(new HelloWorldCommandErrorHandler())
+                                                                .build()
+                                                ).build()
+                                )
+                                .build())
+                        .build())
+                .setRetries(3)
+                .setErrorHandler(ErrorHandlingMappingBuilder.newBuilder()
+                                .addErrorHandler(new HelloWorldCommandErrorHandler())
+                                .build()
+                ).build().execute(HashCommandParamsBuilder.newBuilder().addParam("planet", "Earth").build());
+```
+
+## Command repositories
