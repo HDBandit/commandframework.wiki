@@ -114,3 +114,34 @@ RecoverableCommandBuilder.newBuilder()
 ```
 
 ## Command repositories
+
+Now it's time to organize our commands. To organize commands you can use command repositories. 
+A command repository provides to you a easy way to access to the commands without need to know implementation details of them and also it permits orchestrates them if necessary. Lest's to see an example.
+
+First of all, we are gonna to configure our command repository.
+
+```java
+SimpleCommandRepository<String> myCommandRepository = new SimpleCommandRepository<String>();
+myCommandRepository.addCommand("hello world", new HelloWorldCommand());
+```
+
+And finally, as a client of this command repository , we can call "hello world" command as follow:
+
+```java
+myCommandRepository.execute("hello world", HashCommandParamsBuilder.newBuilder().addParam("planet", "Earth").build());
+```
+That's it.
+
+### Decorating command repositories
+
+```java
+SimpleCommandRepository<String> commandRepository = new SimpleCommandRepository<String>();
+commandRepository.addCommand("hello world", new HelloWorldCommand());
+        
+BlockingQueueCommandRepository<String> myCommandRepositoryDecorator = new BlockingQueueCommandRepository<String>();
+myCommandRepositoryDecorator.setCommandRepository(commandRepository);
+myCommandRepositoryDecorator.setTimeout(10000);
+myCommandRepositoryDecorator.setBlockingQueue(new ArrayBlockingQueue<CommandRequest>(1));
+
+myCommandRepositoryDecorator.execute("hello world", HashCommandParamsBuilder.newBuilder().addParam("planet", "Earth").build());
+```
