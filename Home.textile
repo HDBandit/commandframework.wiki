@@ -146,9 +146,9 @@ myCommandRepositoryDecorator.setBlockingQueue(new ArrayBlockingQueue<CommandRequ
 myCommandRepositoryDecorator.execute("hello world", HashCommandParamsBuilder.newBuilder().addParam("planet", "Earth").build());
 ```
 
-### Dependencies
+## Dependencies
 
-## Maven
+### Maven
 
 Configure on your settings.xml the following repository:
 
