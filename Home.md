@@ -145,3 +145,22 @@ myCommandRepositoryDecorator.setBlockingQueue(new ArrayBlockingQueue<CommandRequ
 
 myCommandRepositoryDecorator.execute("hello world", HashCommandParamsBuilder.newBuilder().addParam("planet", "Earth").build());
 ```
+
+### Dependencies
+
+## Maven
+
+Configure on your settings.xml the following repository:
+
+<repositories>
+  <repository>
+    <id>bintray</id>
+    <url>http://dl.bintray.com/hdbandit/maven</url>
+    <releases>
+      <enabled>true</enabled>
+    </releases>
+    <snapshots>
+      <enabled>false</enabled>
+    </snapshots>
+  </repository>
+</repositories>
