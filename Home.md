@@ -152,6 +152,7 @@ myCommandRepositoryDecorator.execute("hello world", HashCommandParamsBuilder.new
 
 Configure on your settings.xml the following repository:
 
+```xml
 <repositories>
   <repository>
     <id>bintray</id>
@@ -164,3 +165,4 @@ Configure on your settings.xml the following repository:
     </snapshots>
   </repository>
 </repositories>
+```
