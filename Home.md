@@ -166,3 +166,13 @@ Configure on your settings.xml the following repository:
   </repository>
 </repositories>
 ```
+
+And finally add in your pom.xml the dependency:
+
+```xml
+<dependency>
+  <groupId>com.gvq</groupId>
+  <artifactId>commandframework</artifactId>
+  <version>1.0.0</version>
+</dependency>
+```
